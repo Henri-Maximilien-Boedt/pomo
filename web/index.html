@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pomodoro</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="lofi">
+<div class="stage">
+  <div class="bglayer" id="bgimg"></div>
+  <div class="bglayer" id="bgmask"></div>
+  <div class="bglayer" id="ambient"></div>
+  <div class="titlebar pywebview-drag-region">
+    <div class="brand"><span class="tom"></span> Pomodoro</div>
+    <div class="wbtns"><button class="wb" id="min" title="Réduire" aria-label="Réduire"></button><button class="wb" id="maxi" title="Plein écran (F / F11)" aria-label="Plein écran"></button><button class="wb" id="close" title="Fermer" aria-label="Fermer"></button></div>
+  </div>
+
+  <div class="content"><div class="app">
+    <aside class="speaker" aria-hidden="true"><span class="spk-led"></span><div class="grille"><div class="cone tweeter"></div><div class="cone woofer"></div><div class="cone sub"></div></div><div class="vent"></div><div class="knob spk-knob" id="knob-trans" title="Transparence de la fenêtre"><div class="dial"><div class="ind"></div></div><span>TRANSP.</span></div></aside>
+    <section class="card timer-card">
+      <button class="btn md" id="zen" title="Mode focus (Z)" aria-label="Mode focus"></button>
+      <button class="btn gear" id="gear" title="Réglages" aria-label="Réglages"></button>
+      <div class="phasebar"><span class="led"></span><div class="phase" id="phase">FOCUS</div></div>
+      <div class="flip" id="flip"></div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="dots" id="dots"></div>
+      <div class="round" id="round">Série 1 / 4</div>
+      <div class="controls">
+        <button class="btn md" id="reset" title="Réinitialiser" aria-label="Réinitialiser"></button>
+        <button class="btn big" id="play" title="Démarrer / Pause" aria-label="Démarrer ou mettre en pause"></button>
+        <button class="btn md" id="skip" title="Passer" aria-label="Passer à la phase suivante"></button>
+      </div>
+      <button class="ext" id="ext" aria-label="Ajouter 5 minutes">+5 min</button>
+      <div class="total" id="total"></div>
+    </section>
+
+    <section class="card music-card">
+      <button class="btn md" id="mzen" title="Mode lecteur (M)" aria-label="Mode lecteur"></button>
+      <div class="spectrum leddisplay big" id="spectrum"></div>
+      <div class="statuspanel big" id="statuspanel" aria-hidden="true">
+        <div class="stat" data-k="music"><span class="sled"></span><b>NOW PLAYING</b></div>
+      </div>
+      <div class="minitimer" id="minitimer"><span class="led"></span><span class="mt-ph" id="mt-phase">FOCUS</span><b id="mt-time">25:00</b><div class="mt-bar"><i id="mt-fill"></i></div><button class="btn xs" id="mt-play" title="Démarrer / Pause"></button></div>
+      <div class="turntable" id="turntable">
+        <div class="discwrap"><div class="vinyl"><div class="label"><img id="cover"><span class="ph">♪</span></div></div><div class="shine"></div></div>
+        <div class="tonearm"><div class="pivot"></div><div class="arm"></div><div class="head"></div></div>
+      </div>
+      <div class="minfo">
+        <div class="mtitle" id="mtitle"><span id="mtitle-t">Aucune lecture</span></div>
+        <div class="martist" id="martist">Lance Spotify / un lecteur</div>
+        <div class="trackbar" id="trackbar"><span class="tt" id="t-el">0:00</span><div class="tprog" id="tprog"><div class="tfill" id="tfill"></div></div><span class="tt" id="t-tot">0:00</span></div>
+        <div class="controls media"><button class="btn sm" id="mprev" title="Précédent" aria-label="Piste précédente"></button><button class="btn md" id="mplay" title="Lecture / Pause" aria-label="Lecture ou pause"></button><button class="btn sm" id="mnext" title="Suivant" aria-label="Piste suivante"></button></div>
+      </div>
+    </section>
+    <aside class="speaker" aria-hidden="true"><span class="spk-led"></span><div class="grille"><div class="cone tweeter"></div><div class="cone woofer"></div><div class="cone sub"></div></div><div class="vent"></div><div class="knob spk-knob" id="knob-vol" title="Volume système"><div class="dial"><div class="ind"></div></div><span>VOLUME</span></div></aside>
+  </div></div>
+
+  <!-- RÉGLAGES -->
+  <div class="overlay" id="settings"><div class="panel">
+    <h2>RÉGLAGES</h2><button class="btn pclose" id="sclose"></button>
+    <div class="stitle">Thèmes <span class="mini"><button class="linkbtn" id="io-exp">Exporter</button><button class="linkbtn" id="io-imp">Importer</button></span></div>
+    <div class="swatches" id="swatches"></div>
+    <div class="stitle">Presets rapides</div>
+    <div class="pillrow" id="presets"></div>
+    <div class="scols">
+      <div>
+        <div class="stitle">Durées & objectif</div>
+        <div class="row"><span class="lbl">Focus</span><div class="stepper"><button class="btn sbtn" data-k="focus" data-d="-1">−</button><span class="v" id="v-focus">25</span><button class="btn sbtn" data-k="focus" data-d="1">+</button></div></div>
+        <div class="row"><span class="lbl">Petite pause</span><div class="stepper"><button class="btn sbtn" data-k="short" data-d="-1">−</button><span class="v" id="v-short">5</span><button class="btn sbtn" data-k="short" data-d="1">+</button></div></div>
+        <div class="row"><span class="lbl">Grande pause</span><div class="stepper"><button class="btn sbtn" data-k="long" data-d="-1">−</button><span class="v" id="v-long">15</span><button class="btn sbtn" data-k="long" data-d="1">+</button></div></div>
+        <div class="row"><span class="lbl">Séries → grande pause</span><div class="stepper"><button class="btn sbtn" data-k="reps" data-d="-1">−</button><span class="v" id="v-reps">4</span><button class="btn sbtn" data-k="reps" data-d="1">+</button></div></div>
+        <div class="row"><span class="lbl">Objectif du jour</span><div class="stepper"><button class="btn sbtn" data-k="goal" data-d="-1">−</button><span class="v" id="v-goal">8</span><button class="btn sbtn" data-k="goal" data-d="1">+</button></div></div>
+      </div>
+      <div>
+        <div class="stitle">Sons</div>
+        <div class="row"><span class="lbl">Sons</span><div class="toggle" id="tg-sound" role="switch" tabindex="0" aria-label="Sons"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Volume des sons</span><input type="range" id="vol" min="0" max="1" step="0.05" value="0.6" aria-label="Volume des sons de l'application"></div>
+        <div class="row"><span class="lbl">Son de fin</span><div class="pillrow" id="packs"></div></div>
+        <div class="row"><span class="lbl">Bruits de clic</span><div class="toggle" id="tg-clicks" role="switch" tabindex="0" aria-label="Bruits de clic"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Tic-tac (focus)</span><div class="toggle" id="tg-tick" role="switch" tabindex="0" aria-label="Tic-tac pendant le focus"><div class="k"></div></div></div>
+
+        <div class="stitle">Minuteur</div>
+        <div class="row"><span class="lbl">Enchaîner auto</span><div class="toggle" id="tg-auto" role="switch" tabindex="0" aria-label="Enchaîner automatiquement les phases"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Mode strict</span><div class="toggle" id="tg-strict" role="switch" tabindex="0" aria-label="Mode strict"><div class="k"></div></div></div>
+
+        <div class="stitle">Fenêtre</div>
+        <div class="row"><span class="lbl">Opacité fenêtre</span><input type="range" id="winop" min="0.24" max="1" step="0.02" value="1" aria-label="Opacité de la fenêtre"></div>
+        <div class="row"><span class="lbl">Volume système</span><input type="range" id="sysvol" min="0" max="1" step="0.02" value="0.5" aria-label="Volume système Windows"></div>
+        <div class="row"><span class="lbl">Translucide</span><div class="toggle" id="tg-trans" role="switch" tabindex="0" aria-label="Fenêtre translucide"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Toujours au 1er plan</span><div class="toggle" id="tg-top" role="switch" tabindex="0" aria-label="Toujours au premier plan"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Garder le PC éveillé</span><div class="toggle" id="tg-awake" role="switch" tabindex="0" aria-label="Garder le PC éveillé"><div class="k"></div></div></div>
+
+        <div class="stitle">Affichage</div>
+        <div class="row"><span class="lbl">Fond pochette floutée</span><div class="toggle" id="tg-ambient" role="switch" tabindex="0" aria-label="Fond pochette floutée"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Thème auto (jour/nuit)</span><div class="toggle" id="tg-daynight" role="switch" tabindex="0" aria-label="Thème automatique jour/nuit"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Enceintes hi-fi</span><div class="toggle" id="tg-hifi" role="switch" tabindex="0" aria-label="Enceintes hi-fi"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Analyse du son (spectre réactif)</span><div class="toggle" id="tg-audio" role="switch" tabindex="0" aria-label="Analyse du son"><div class="k"></div></div></div>
+        <div class="row"><span class="lbl">Voyants Now playing / Focus (au lieu du spectre)</span><div class="toggle" id="tg-ledpanel" role="switch" tabindex="0" aria-label="Voyants Now playing et Focus"><div class="k"></div></div></div>
+      </div>
+    </div>
+    <div class="stitle">Cette semaine</div>
+    <div class="hist" id="hist"></div>
+    <div class="edbtns"><button class="abtn danger" id="reset-cfg">Réinitialiser les réglages</button></div>
+  </div></div>
+
+  <!-- ÉDITEUR -->
+  <div class="overlay" id="editor"><div class="panel">
+    <h2><button class="btn pback" id="eback"></button> ÉDITEUR DE THÈME</h2>
+    <div class="ed-grid">
+      <div>
+        <div class="field"><label>Nom</label><input type="text" id="e-name" placeholder="Mon thème"></div>
+        <div class="field"><label>Basé sur (palette UI)</label><div class="basepick" id="e-bases"></div></div>
+        <div class="field"><label>Couleurs</label><div class="colorrow">
+          <div class="c">Accent<input type="color" id="e-accent"></div>
+          <div class="c">Accent 2<input type="color" id="e-accent2"></div>
+          <div class="c">Cartes<input type="color" id="e-surface"></div>
+          <div class="c">Texte<input type="color" id="e-text"></div>
+        </div></div>
+        <div class="field"><label>Image de fond</label><div class="imgrow">
+          <div class="imgthumb" id="e-thumb"></div>
+          <button class="abtn" id="e-pick">Choisir…</button><button class="abtn" id="e-rm">Retirer</button>
+          <input type="file" id="e-file" accept="image/*" hidden>
+        </div></div>
+      </div>
+      <div>
+        <div class="field"><label>Aperçu</label><div class="eprev" id="eprev"><div class="pv-bg"></div><div class="pv-mask"></div><div class="pv-card"><div class="pv-clock">25</div><div class="pv-btn"></div></div></div></div>
+        <div class="field"><label>Flou (frosting) — <span id="e-frost-v">12</span>px</label><input type="range" id="e-frost" min="0" max="26" step="1" value="12" style="width:100%"></div>
+        <div class="field"><label>Opacité des cartes — <span id="e-op-v">50</span>%</label><input type="range" id="e-op" min="20" max="90" step="5" value="50" style="width:100%"></div>
+        <div class="field"><label>Masque de couleur</label><div class="colorrow"><div class="c">Teinte<input type="color" id="e-mask"></div><div style="flex:1"><label style="font-size:11px">Opacité — <span id="e-mo-v">30</span>%</label><input type="range" id="e-mo" min="0" max="90" step="5" value="30" style="width:100%"></div></div></div>
+      </div>
+    </div>
+    <div class="edbtns"><button class="abtn danger" id="e-del">Supprimer</button><button class="abtn primary" id="e-save">Enregistrer</button></div>
+  </div></div>
+
+  <!-- IMPORT/EXPORT -->
+  <div class="overlay" id="io"><div class="panel" style="max-width:520px">
+    <h2 id="io-title">EXPORTER</h2><button class="btn pclose" id="io-close"></button>
+    <textarea id="io-txt" spellcheck="false"></textarea>
+    <div class="edbtns"><button class="abtn" id="io-copy">Copier</button><button class="abtn primary" id="io-apply">Appliquer</button></div>
+  </div></div>
+
+  <div id="toast"></div>
+  <div class="rz rz-r" data-rz="r"></div><div class="rz rz-b" data-rz="b"></div><div class="rz rz-br" data-rz="br"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
